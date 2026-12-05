@@ -1,7 +1,7 @@
 "use client";
 
 import { Link } from "@/i18n/navigation";
-import type { PhotoLite } from "@/lib/platform/photos";
+import type { PhotoLite } from "@/lib/platform/photo-types";
 import { STYLES } from "@/lib/platform/taxonomy";
 import { useMoodboard } from "./moodboard-store";
 import PhotoCard from "./PhotoCard";

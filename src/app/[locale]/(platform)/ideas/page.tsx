@@ -3,27 +3,29 @@ import { Link } from "@/i18n/navigation";
 import CtaBanner from "@/components/platform/CtaBanner";
 import GalleryGrid from "@/components/platform/GalleryGrid";
 import JsonLd from "@/components/platform/JsonLd";
-import { PHOTOS, mixedFeed, toLite } from "@/lib/platform/photos";
+import EmptyPhotos from "@/components/platform/EmptyPhotos";
+import { getPhotos, mixedFeed, toLite } from "@/lib/platform/photos";
 import { platformMetadata, siteUrl } from "@/lib/platform/seo";
 import { AREAS, SPACES, STYLES } from "@/lib/platform/taxonomy";
 
 export const metadata = platformMetadata({
   title: "인테리어 스타일 찾기 · 무료 견적 상담",
   description:
-    "모던·미니멀·재팬디·북유럽 등 8가지 스타일의 해외 인테리어 사진을 둘러보고, 마음에 드는 사진을 저장해 그대로 무료 견적 상담을 받아 보세요.",
+    "스몰테이블이 제안하는 모던·미니멀·재팬디·호텔식 등 인테리어 스타일 사진을 둘러보고, 마음에 드는 사진을 저장해 그대로 무료 견적 상담을 받아 보세요.",
   path: "/ideas",
   ogTitle: "내 취향의 인테리어, 사진으로 찾고 견적까지",
   ogSub: "스타일 8종 · 공간 6종 · 무료 견적 상담",
 });
 
 const STEPS = [
-  { icon: Camera, title: "사진 둘러보기", body: "스타일·공간별로 해외 인테리어 사례를 살펴봅니다." },
+  { icon: Camera, title: "사진 둘러보기", body: "스타일·공간별로 스몰테이블의 스타일 제안을 살펴봅니다." },
   { icon: Heart, title: "무드보드에 저장", body: "회원가입 없이 마음에 드는 사진을 모아 둡니다." },
   { icon: ClipboardList, title: "무료 견적 상담", body: "저장한 사진을 첨부해 원하는 분위기를 그대로 전달합니다." },
 ];
 
-export default function IdeasHome() {
-  const feed = mixedFeed().slice(0, 48).map(toLite);
+export default async function IdeasHome() {
+  const photos = await getPhotos();
+  const feed = mixedFeed(photos).slice(0, 48).map(toLite);
   return (
     <>
       <JsonLd
@@ -43,8 +45,9 @@ export default function IdeasHome() {
           사진으로 찾고 견적까지.
         </h1>
         <p className="mt-4 max-w-xl text-base leading-relaxed text-[var(--p-body)] md:text-lg">
-          해외 인테리어 사진 {PHOTOS.length}장을 스타일별로 모았습니다. 마음에 드는 사진을 저장하면 그 분위기 그대로
-          우리 집 견적을 상담받을 수 있습니다.
+          {photos.length > 0
+            ? `스몰테이블이 제안하는 인테리어 스타일 ${photos.length}장을 모았습니다. 마음에 드는 사진을 저장하면 그 분위기 그대로 우리 집 견적을 상담받을 수 있습니다.`
+            : "8가지 스타일 중 내 취향을 찾고, 평형과 공사범위만 알려 주시면 우리 집 견적을 상담받을 수 있습니다."}
         </p>
         <div className="mt-6 flex flex-col gap-3 sm:flex-row">
           <Link href="/style-test" className="p-btn p-btn-primary">
@@ -81,13 +84,13 @@ export default function IdeasHome() {
       <section aria-labelledby="feed-title" className="mx-auto max-w-6xl px-4 pt-8">
         <div className="mb-4 flex items-end justify-between">
           <h2 id="feed-title" className="text-xl font-extrabold md:text-2xl">
-            스타일별로 고른 인테리어 사진
+            스몰테이블 스타일 제안
           </h2>
           <Link href="/gallery" className="text-sm font-semibold text-[var(--p-primary)]">
             갤러리 전체 보기
           </Link>
         </div>
-        <GalleryGrid photos={feed} initial={12} step={16} />
+        {feed.length > 0 ? <GalleryGrid photos={feed} initial={12} step={16} /> : <EmptyPhotos consultHref="/consult?from=home" />}
       </section>
 
       <section aria-labelledby="how-title" className="mx-auto max-w-6xl px-4 pt-14">

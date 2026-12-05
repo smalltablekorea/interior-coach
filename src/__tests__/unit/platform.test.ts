@@ -2,7 +2,9 @@ import { describe, it, expect, beforeEach, vi } from "vitest";
 import { leadSchema } from "@/lib/platform/lead-schema";
 import { quickEstimate } from "@/lib/platform/quick-estimate";
 import { isPlatformPath } from "@/lib/platform/routes";
-import { PHOTOS } from "@/lib/platform/photos";
+import staticPhotos from "../../../data/photos.json";
+import { filterPhotos, mixedFeed, safeHttpUrl, sourceLabel, type Photo } from "@/lib/platform/photo-types";
+import { photoMetaSchema } from "@/lib/platform/photo-schema";
 import { STYLES, SPACES, AREAS } from "@/lib/platform/taxonomy";
 
 const base = { name: "홍길동", phone: "010-1234-5678", regionSido: "서울", privacyAgreed: true };
@@ -67,23 +69,37 @@ describe("플랫폼 경로·데이터", () => {
     expect(isPlatformPath("/")).toBe(false);
   });
 
-  it("사진은 120장 이상이고 출처·작가·라이선스·분류가 모두 있다", () => {
-    expect(PHOTOS.length).toBeGreaterThanOrEqual(120);
+  it("저장소에 등록된 사진(data/photos.json)은 분류·크기·파일 주소가 올바르다", () => {
     const styles = new Set(STYLES.map((s) => s.slug));
     const spaces = new Set(SPACES.map((s) => s.slug));
-    const allowed = /^(CC0 1\.0|Public Domain Mark 1\.0|CC BY( \d\.\d)?|Unsplash License|Pexels License)$/;
-    for (const p of PHOTOS) {
-      expect(p.sourceUrl).toMatch(/^https:\/\//);
-      expect(p.author.length).toBeGreaterThan(0);
-      expect(p.license).toMatch(allowed);
-      expect(p.licenseUrl).toMatch(/^https:\/\//);
+    for (const p of staticPhotos as unknown as Photo[]) {
       expect(styles.has(p.style)).toBe(true);
       expect(spaces.has(p.space)).toBe(true);
+      expect(p.width).toBeGreaterThan(0);
+      expect(p.height).toBeGreaterThan(0);
       expect(p.variants.length).toBeGreaterThan(0);
+      for (const v of p.variants) expect(v.url).toMatch(/^\/platform-photos\/[a-z0-9-]+\.webp$/);
+      if (p.sourceUrl) expect(p.sourceUrl).toMatch(/^https?:\/\//);
     }
-    expect(new Set(PHOTOS.map((p) => p.id)).size).toBe(PHOTOS.length);
-    expect(new Set(PHOTOS.map((p) => p.style)).size).toBe(8);
-    expect(new Set(PHOTOS.map((p) => p.space)).size).toBe(6);
+    const ids = (staticPhotos as unknown as Photo[]).map((p) => p.id);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it("사진이 한 장도 없어도 피드·필터가 빈 배열을 돌려준다", () => {
+    expect(mixedFeed([])).toEqual([]);
+    expect(filterPhotos([], "modern", "living")).toEqual([]);
+  });
+
+  it("출처 링크는 http(s) 주소만 받는다", () => {
+    expect(safeHttpUrl("https://www.behance.net/gallery/1/x")).toBe("https://www.behance.net/gallery/1/x");
+    expect(safeHttpUrl("javascript:alert(1)")).toBeNull();
+    expect(safeHttpUrl("")).toBeNull();
+    expect(sourceLabel("https://www.behance.net/gallery/1/x")).toBe("Behance");
+    const ok = photoMetaSchema.safeParse({ style: "modern", space: "living", sourceUrl: "javascript:alert(1)" });
+    expect(ok.success).toBe(false);
+    const min = photoMetaSchema.safeParse({ style: "modern", space: "living" });
+    expect(min.success && min.data.permissionConfirmed).toBe(false);
+    expect(photoMetaSchema.safeParse({ style: "x", space: "living" }).success).toBe(false);
   });
 
   it("지역 슬러그는 겹치지 않는다", () => {

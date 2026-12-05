@@ -1,5 +1,5 @@
 import MoodboardView from "@/components/platform/MoodboardView";
-import { PHOTOS, toLite } from "@/lib/platform/photos";
+import { getPhotos, toLite } from "@/lib/platform/photos";
 import { platformMetadata } from "@/lib/platform/seo";
 
 export const metadata = platformMetadata({
@@ -9,11 +9,12 @@ export const metadata = platformMetadata({
   noindex: true,
 });
 
-export default function MoodboardPage() {
+export default async function MoodboardPage() {
+  const photos = await getPhotos();
   return (
     <div className="mx-auto max-w-6xl px-4 pt-6 md:pt-10">
       <h1 className="mb-5 text-2xl font-extrabold md:text-3xl">내 무드보드</h1>
-      <MoodboardView photos={PHOTOS.map(toLite)} />
+      <MoodboardView photos={photos.map(toLite)} />
     </div>
   );
 }

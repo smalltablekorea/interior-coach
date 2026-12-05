@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { PhotoLite } from "@/lib/platform/photos";
+import type { PhotoLite } from "@/lib/platform/photo-types";
 import PhotoCard from "./PhotoCard";
 
 /** 메이슨리 그리드 + "더 보기". 첫 화면 분량만 그려 초기 로딩을 가볍게 한다. */

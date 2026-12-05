@@ -5,7 +5,7 @@ import { consultLeads } from "@/lib/db/schema";
 import { enforceApiRateLimit } from "@/lib/api/rate-limit";
 import { err, serverError } from "@/lib/api/response";
 import { leadSchema } from "@/lib/platform/lead-schema";
-import { getPhoto } from "@/lib/platform/photos";
+import { getPhotos } from "@/lib/platform/photos";
 import { styleBySlug } from "@/lib/platform/taxonomy";
 import { notifyNewLead } from "@/lib/platform/notify";
 
@@ -55,8 +55,9 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const moodboard = [...new Set(input.moodboard)].filter((id) => getPhoto(id));
-    const sourcePhotoId = input.sourcePhotoId && getPhoto(input.sourcePhotoId) ? input.sourcePhotoId : null;
+    const known = new Set((await getPhotos()).map((p) => p.id));
+    const moodboard = [...new Set(input.moodboard)].filter((id) => known.has(id));
+    const sourcePhotoId = input.sourcePhotoId && known.has(input.sourcePhotoId) ? input.sourcePhotoId : null;
     const styleResult = input.styleResult && styleBySlug(input.styleResult) ? input.styleResult : null;
     const now = new Date();
 

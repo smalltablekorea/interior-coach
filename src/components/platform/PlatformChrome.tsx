@@ -70,7 +70,7 @@ export function PlatformFooter() {
         <div className="md:col-span-2">
           <p className="text-base font-extrabold">인테리어코치</p>
           <p className="mt-2 max-w-md text-sm leading-relaxed text-[var(--p-muted)]">
-            해외 인테리어 사진으로 취향을 찾고, 스몰테이블디자인그룹의 무료 견적 상담으로 이어지는 인테리어 영감
+            인테리어 사진으로 취향을 찾고, 스몰테이블디자인그룹의 무료 견적 상담으로 이어지는 인테리어 영감
             플랫폼입니다.
           </p>
           <p className="mt-4 text-xs leading-relaxed text-[var(--p-muted)]">
@@ -110,15 +110,15 @@ export function PlatformFooter() {
             </li>
             <li>
               <Link href="/credits" className="hover:underline">
-                사진 출처·라이선스
+                사진 출처
               </Link>
             </li>
           </ul>
         </nav>
       </div>
       <p className="mx-auto max-w-6xl px-4 text-xs text-[var(--p-muted)]">
-        갤러리의 사진은 영감을 위한 해외 사례이며 스몰테이블의 시공 사례가 아닙니다. 각 사진의 저작권은 표시된
-        작가에게 있고, 표시된 라이선스에 따라 게시합니다.
+        갤러리의 사진은 스타일 방향을 잡기 위한 참고 이미지입니다. 실제 시공 결과는 현장 조건과 자재 선택에 따라
+        달라집니다. 각 사진의 저작권은 표시된 작가에게 있습니다.
       </p>
     </footer>
   );

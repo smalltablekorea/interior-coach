@@ -1,6 +1,6 @@
 import { Link } from "@/i18n/navigation";
 import { STYLES, SPACES } from "@/lib/platform/taxonomy";
-import type { PhotoLite } from "@/lib/platform/photos";
+import type { PhotoLite } from "@/lib/platform/photo-types";
 import PhotoImage from "./PhotoImage";
 import SaveButton from "./SaveButton";
 
@@ -31,9 +31,9 @@ export default function PhotoCard({
       <SaveButton id={photo.id} />
       <figcaption className="mt-1.5 px-0.5">
         <span className="block text-[13px] font-semibold text-[var(--p-ink)]">{label}</span>
-        <span className="block truncate text-[11px] text-[var(--p-muted)]">
-          © {photo.author} · {photo.license}
-        </span>
+        {photo.author && (
+          <span className="block truncate text-[11px] text-[var(--p-muted)]">© {photo.author}</span>
+        )}
       </figcaption>
     </figure>
   );

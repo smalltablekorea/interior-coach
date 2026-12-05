@@ -4,7 +4,8 @@ import { Link } from "@/i18n/navigation";
 import CtaBanner from "@/components/platform/CtaBanner";
 import GalleryGrid from "@/components/platform/GalleryGrid";
 import JsonLd from "@/components/platform/JsonLd";
-import { mixedFeed, photosBySpace, toLite } from "@/lib/platform/photos";
+import EmptyPhotos from "@/components/platform/EmptyPhotos";
+import { filterPhotos, getPhotos, mixedFeed, toLite } from "@/lib/platform/photos";
 import { breadcrumbJsonLd, platformMetadata } from "@/lib/platform/seo";
 import { SPACES, STYLES, spaceBySlug } from "@/lib/platform/taxonomy";
 
@@ -25,7 +26,7 @@ export default async function SpacePage({ params }: { params: Promise<{ slug: st
   const { slug } = await params;
   const space = spaceBySlug(slug);
   if (!space) notFound();
-  const all = photosBySpace(space.slug);
+  const all = filterPhotos(await getPhotos(), undefined, space.slug);
   const photos = mixedFeed(all).map(toLite);
   const styles = STYLES.filter((s) => all.some((p) => p.style === s.slug));
   const isCommercial = space.slug === "commercial";
@@ -41,6 +42,7 @@ export default async function SpacePage({ params }: { params: Promise<{ slug: st
       <h1 className="text-3xl font-extrabold tracking-tight md:text-4xl">{space.name} 인테리어</h1>
       <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-[var(--p-body)]">{space.description}</p>
 
+      {styles.length > 0 && (
       <nav aria-label="스타일별로 보기" className="p-scroll-x -mx-4 mt-6">
         <div className="flex gap-2 px-4 pb-1">
           {styles.map((s) => (
@@ -50,12 +52,22 @@ export default async function SpacePage({ params }: { params: Promise<{ slug: st
           ))}
         </div>
       </nav>
+      )}
 
       <section aria-labelledby="photos-title" className="pt-6">
         <h2 id="photos-title" className="mb-4 text-xl font-extrabold">
-          {space.name} 사진 <span className="font-en font-medium text-[var(--p-muted)]">{photos.length}</span>
+          {space.name} 사진{" "}
+          {photos.length > 0 && <span className="font-en font-medium text-[var(--p-muted)]">{photos.length}</span>}
         </h2>
-        <GalleryGrid photos={photos} initial={12} />
+        {photos.length > 0 ? (
+          <GalleryGrid photos={photos} initial={12} />
+        ) : (
+          <EmptyPhotos
+            title={`${space.name} 사진을 준비하고 있습니다`}
+            consultHref={`/consult?from=space&space=${space.slug}`}
+            showEstimate={!isCommercial}
+          />
+        )}
       </section>
 
       <div className="pt-12">

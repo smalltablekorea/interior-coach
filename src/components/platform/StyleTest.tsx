@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Link } from "@/i18n/navigation";
-import type { PhotoLite } from "@/lib/platform/photos";
+import type { PhotoLite } from "@/lib/platform/photo-types";
 import { STYLES } from "@/lib/platform/taxonomy";
 import LeadForm from "./LeadForm";
 import PhotoImage from "./PhotoImage";
@@ -66,9 +66,9 @@ export default function StyleTest({ rounds }: { rounds: TestRound[] }) {
               >
                 <PhotoImage photo={p} alt={`${round.spaceName} 인테리어 사진 ${i + 1}`} sizes="(min-width: 768px) 25vw, 50vw" priority={step === 0} />
               </button>
-              <p className="mt-1 truncate px-0.5 text-[11px] text-[var(--p-muted)]">
-                © {p.author} · {p.license}
-              </p>
+              {p.author && (
+                <p className="mt-1 truncate px-0.5 text-[11px] text-[var(--p-muted)]">© {p.author}</p>
+              )}
             </li>
           ))}
         </ul>

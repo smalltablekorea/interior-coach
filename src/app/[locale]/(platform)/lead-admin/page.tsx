@@ -141,13 +141,16 @@ export default async function LeadAdminPage() {
     <div className="mx-auto max-w-5xl px-4 pt-6 md:pt-10">
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="text-2xl font-extrabold">상담 리드 관리</h1>
-        <div className="ml-auto flex gap-2">
+        <div className="ml-auto flex flex-wrap justify-end gap-2">
           {/* 파일 다운로드라 클라이언트 라우팅(Link)이 아닌 일반 링크를 쓴다 */}
           {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
           <a href="/api/public/lead-admin/export" className="p-btn p-btn-dark !min-h-[44px] text-sm">
             <Download size={16} aria-hidden />
             CSV 내보내기
           </a>
+          <Link href="/lead-admin/photos" className="p-btn p-btn-ghost !min-h-[44px] text-sm">
+            사진 관리
+          </Link>
           <LeadAdminLogout />
         </div>
       </div>

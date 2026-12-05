@@ -4,7 +4,8 @@ import { Link } from "@/i18n/navigation";
 import CtaBanner from "@/components/platform/CtaBanner";
 import GalleryGrid from "@/components/platform/GalleryGrid";
 import JsonLd from "@/components/platform/JsonLd";
-import { mixedFeed, photosByStyle, toLite } from "@/lib/platform/photos";
+import EmptyPhotos from "@/components/platform/EmptyPhotos";
+import { filterPhotos, getPhotos, mixedFeed, toLite } from "@/lib/platform/photos";
 import { breadcrumbJsonLd, platformMetadata } from "@/lib/platform/seo";
 import { SPACES, STYLES, styleBySlug } from "@/lib/platform/taxonomy";
 
@@ -25,7 +26,7 @@ export default async function StylePage({ params }: { params: Promise<{ slug: st
   const { slug } = await params;
   const style = styleBySlug(slug);
   if (!style) notFound();
-  const all = photosByStyle(style.slug);
+  const all = filterPhotos(await getPhotos(), style.slug);
   const photos = mixedFeed(all).map(toLite);
   const spaces = SPACES.filter((s) => all.some((p) => p.space === s.slug));
 
@@ -74,6 +75,7 @@ export default async function StylePage({ params }: { params: Promise<{ slug: st
         </div>
       </div>
 
+      {spaces.length > 0 && (
       <nav aria-label="공간별로 보기" className="p-scroll-x -mx-4 mt-8">
         <div className="flex gap-2 px-4 pb-1">
           {spaces.map((s) => (
@@ -83,12 +85,21 @@ export default async function StylePage({ params }: { params: Promise<{ slug: st
           ))}
         </div>
       </nav>
+      )}
 
       <section aria-labelledby="photos-title" className="pt-6">
         <h2 id="photos-title" className="mb-4 text-xl font-extrabold">
-          {style.name} 인테리어 사진 <span className="font-en font-medium text-[var(--p-muted)]">{photos.length}</span>
+          {style.name} 인테리어 사진{" "}
+          {photos.length > 0 && <span className="font-en font-medium text-[var(--p-muted)]">{photos.length}</span>}
         </h2>
-        <GalleryGrid photos={photos} initial={12} />
+        {photos.length > 0 ? (
+          <GalleryGrid photos={photos} initial={12} />
+        ) : (
+          <EmptyPhotos
+            title={`${style.name} 스타일 사진을 준비하고 있습니다`}
+            consultHref={`/consult?from=style&style=${style.slug}`}
+          />
+        )}
       </section>
 
       <div className="pt-12">

@@ -16,7 +16,7 @@ type SP = { from?: string; photo?: string; style?: string; space?: string };
 
 export default async function ConsultPage({ searchParams }: { searchParams: Promise<SP> }) {
   const sp = await searchParams;
-  const photo = sp.photo ? getPhoto(sp.photo) : undefined;
+  const photo = sp.photo ? await getPhoto(sp.photo) : undefined;
   const style = styleBySlug(photo?.style ?? sp.style ?? "");
   const space = spaceBySlug(photo?.space ?? sp.space ?? "");
   const entry = (ENTRY_POINTS as readonly string[]).includes(sp.from ?? "") ? sp.from! : photo ? "photo" : "direct";
@@ -40,9 +40,7 @@ export default async function ConsultPage({ searchParams }: { searchParams: Prom
             <p className="mt-0.5 font-bold">
               {style.name} {space.name}
             </p>
-            <p className="truncate text-[11px] text-[var(--p-muted)]">
-              © {photo.author} · {photo.license}
-            </p>
+            {photo.author && <p className="truncate text-[11px] text-[var(--p-muted)]">© {photo.author}</p>}
           </div>
         </div>
       )}

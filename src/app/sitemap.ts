@@ -1,12 +1,13 @@
 import type { MetadataRoute } from "next";
-import { PHOTOS } from "@/lib/platform/photos";
+import { getPhotos } from "@/lib/platform/photos";
 import { AREAS, SPACES, STYLES } from "@/lib/platform/taxonomy";
 
 const BASE_URL =
   process.env.NEXT_PUBLIC_SITE_URL || "https://www.interiorcoach.co.kr";
 
 /** 소비자용 플랫폼(영감·스타일 탐색) 화면 */
-function platformEntries(): MetadataRoute.Sitemap {
+async function platformEntries(): Promise<MetadataRoute.Sitemap> {
+  const PHOTOS = await getPhotos();
   const now = new Date();
   const page = (path: string, priority: number, changeFrequency: "daily" | "weekly" | "monthly" = "weekly") => ({
     url: `${BASE_URL}${path}`,
@@ -29,9 +30,9 @@ function platformEntries(): MetadataRoute.Sitemap {
   ];
 }
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
-    ...platformEntries(),
+    ...(await platformEntries()),
     {
       url: BASE_URL,
       lastModified: new Date(),

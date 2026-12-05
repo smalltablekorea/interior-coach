@@ -1922,3 +1922,28 @@ export const consultLeads = pgTable(
     index("idx_consult_leads_phone").on(t.phone),
   ],
 );
+
+// ─── 플랫폼: 대표가 직접 올린 갤러리 사진 ───
+// 이미지 파일은 Vercel Blob 에, 목록·태그·출처는 이 테이블에 둔다.
+
+export type PlatformPhotoVariant = { w: number; url: string };
+
+export const platformPhotos = pgTable(
+  "platform_photos",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    style: text("style").notNull(),
+    space: text("space").notNull(),
+    title: text("title"),
+    sourceUrl: text("source_url"), // 예: Behance 프로젝트 주소
+    author: text("author"), // 작가·저작권자 이름
+    permissionConfirmed: boolean("permission_confirmed").notNull().default(false),
+    width: integer("width").notNull(),
+    height: integer("height").notNull(),
+    variants: jsonb("variants").$type<PlatformPhotoVariant[]>().notNull(),
+    status: text("status").notNull().default("published"), // published | hidden
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    updatedAt: timestamp("updated_at").notNull().defaultNow(),
+  },
+  (t) => [index("idx_platform_photos_status_created").on(t.status, t.createdAt)],
+);

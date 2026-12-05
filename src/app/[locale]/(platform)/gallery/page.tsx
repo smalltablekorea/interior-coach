@@ -1,13 +1,14 @@
 import { Link } from "@/i18n/navigation";
 import GalleryGrid from "@/components/platform/GalleryGrid";
-import { filterPhotos, mixedFeed, toLite } from "@/lib/platform/photos";
+import EmptyPhotos from "@/components/platform/EmptyPhotos";
+import { filterPhotos, getPhotos, mixedFeed, toLite } from "@/lib/platform/photos";
 import { platformMetadata } from "@/lib/platform/seo";
 import { SPACES, STYLES, spaceBySlug, styleBySlug } from "@/lib/platform/taxonomy";
 
 export const metadata = platformMetadata({
   title: "인테리어 갤러리 — 스타일·공간별 사진",
   description:
-    "모던, 미니멀, 재팬디, 북유럽, 미드센추리, 클래식, 인더스트리얼, 호텔식. 거실·주방·욕실·침실·현관·상업공간별 해외 인테리어 사진을 한곳에서 둘러보세요.",
+    "모던, 미니멀, 재팬디, 북유럽, 미드센추리, 클래식, 인더스트리얼, 호텔식. 거실·주방·욕실·침실·현관·상업공간별 인테리어 사진을 한곳에서 둘러보세요.",
   path: "/gallery",
 });
 
@@ -27,7 +28,8 @@ export default async function GalleryPage({
   const sp = await searchParams;
   const style = styleBySlug(sp.style ?? "")?.slug;
   const space = spaceBySlug(sp.space ?? "")?.slug;
-  const photos = mixedFeed(filterPhotos(style, space)).map(toLite);
+  const all = await getPhotos();
+  const photos = mixedFeed(filterPhotos(all, style, space)).map(toLite);
   const heading =
     [styleBySlug(style ?? "")?.name, spaceBySlug(space ?? "")?.name].filter(Boolean).join(" · ") || "전체 사진";
 
@@ -79,9 +81,10 @@ export default async function GalleryPage({
       {photos.length > 0 ? (
         <GalleryGrid key={`${style}-${space}`} photos={photos} initial={16} />
       ) : (
-        <p className="rounded-2xl bg-[var(--p-surface)] p-8 text-center text-sm text-[var(--p-muted)]">
-          이 조합의 사진은 준비 중입니다. 다른 스타일이나 공간을 선택해 보세요.
-        </p>
+        <EmptyPhotos
+          title={all.length > 0 ? "이 조합의 사진은 준비 중입니다" : undefined}
+          body={all.length > 0 ? "다른 스타일이나 공간을 선택해 보시거나, 원하는 분위기를 말씀해 주시면 상담으로 안내해 드립니다." : undefined}
+        />
       )}
     </div>
   );

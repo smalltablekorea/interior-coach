@@ -4,7 +4,7 @@ import { Link } from "@/i18n/navigation";
 import JsonLd from "@/components/platform/JsonLd";
 import LeadForm from "@/components/platform/LeadForm";
 import PhotoCard from "@/components/platform/PhotoCard";
-import { mixedFeed, toLite } from "@/lib/platform/photos";
+import { getPhotos, mixedFeed, toLite } from "@/lib/platform/photos";
 import { breadcrumbJsonLd, platformMetadata } from "@/lib/platform/seo";
 import { AREAS, STYLES, areaBySlug } from "@/lib/platform/taxonomy";
 
@@ -26,7 +26,7 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
   const area = areaBySlug(slug);
   if (!area) notFound();
   // 지역마다 다른 사진이 먼저 보이도록 시작 위치만 돌린다(결정적).
-  const feed = mixedFeed();
+  const feed = mixedFeed(await getPhotos());
   const offset = feed.length ? (AREAS.findIndex((a) => a.slug === area.slug) * 7) % feed.length : 0;
   const photos = [...feed.slice(offset), ...feed.slice(0, offset)].slice(0, 8).map(toLite);
   const nearby = AREAS.filter((a) => a.sido === area.sido && a.slug !== area.slug);
@@ -77,6 +77,7 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
         </section>
       </div>
 
+      {photos.length > 0 && (
       <section aria-labelledby="photos-title" className="pt-12">
         <div className="mb-4 flex items-end justify-between">
           <h2 id="photos-title" className="text-xl font-extrabold">
@@ -92,6 +93,7 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
           ))}
         </div>
       </section>
+      )}
 
       <nav aria-label="스타일" className="pt-10">
         <h2 className="text-base font-bold">스타일별로 보기</h2>

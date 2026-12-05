@@ -1,4 +1,4 @@
-import type { PhotoVariant } from "@/lib/platform/photos";
+import type { PhotoVariant } from "@/lib/platform/photo-types";
 
 interface Props {
   photo: { width: number; height: number; variants: PhotoVariant[] };
