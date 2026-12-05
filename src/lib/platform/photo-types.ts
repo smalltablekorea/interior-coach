@@ -19,6 +19,11 @@ export interface Photo {
   sourceUrl: string | null;
   /** 작가·저작권자 이름 */
   author: string | null;
+  /**
+   * 사진 아래에 그대로 보여 줄 표기. 값이 있으면 "© 작가" 대신 이 문구가 나온다.
+   * 예: "참고 이미지"(시공 사례가 아닌 스타일 참고 사진), "스몰테이블 시공"(직접 시공한 것이 확인된 사진)
+   */
+  creditLabel?: string | null;
   /** 사용 허락을 받았다고 표시한 사진인지 */
   permissionConfirmed: boolean;
   width: number;
@@ -27,7 +32,10 @@ export interface Photo {
 }
 
 /** 클라이언트로 넘기는 최소 정보 */
-export type PhotoLite = Pick<Photo, "id" | "style" | "space" | "width" | "height" | "author" | "variants">;
+export type PhotoLite = Pick<
+  Photo,
+  "id" | "style" | "space" | "width" | "height" | "author" | "creditLabel" | "variants"
+>;
 
 export function toLite(p: Photo): PhotoLite {
   return {
@@ -37,8 +45,15 @@ export function toLite(p: Photo): PhotoLite {
     width: p.width,
     height: p.height,
     author: p.author,
+    creditLabel: p.creditLabel ?? null,
     variants: p.variants,
   };
+}
+
+/** 사진 아래 표기 한 줄. creditLabel 이 있으면 그 문구, 없으면 "© 작가", 둘 다 없으면 null. */
+export function photoCredit(p: Pick<Photo, "author" | "creditLabel">): string | null {
+  if (p.creditLabel) return p.creditLabel;
+  return p.author ? `© ${p.author}` : null;
 }
 
 export function photoAlt(p: Pick<Photo, "style" | "space">) {

@@ -1,6 +1,6 @@
 import LeadForm from "@/components/platform/LeadForm";
 import PhotoImage from "@/components/platform/PhotoImage";
-import { getPhoto, photoAlt } from "@/lib/platform/photos";
+import { getPhoto, photoAlt, photoCredit } from "@/lib/platform/photos";
 import { platformMetadata } from "@/lib/platform/seo";
 import { ENTRY_POINTS, spaceBySlug, styleBySlug } from "@/lib/platform/taxonomy";
 
@@ -40,7 +40,7 @@ export default async function ConsultPage({ searchParams }: { searchParams: Prom
             <p className="mt-0.5 font-bold">
               {style.name} {space.name}
             </p>
-            {photo.author && <p className="truncate text-[11px] text-[var(--p-muted)]">© {photo.author}</p>}
+            {photoCredit(photo) && <p className="truncate text-[11px] text-[var(--p-muted)]">{photoCredit(photo)}</p>}
           </div>
         </div>
       )}

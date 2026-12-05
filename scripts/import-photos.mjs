@@ -122,6 +122,7 @@ for (const file of files) {
     title: text(info.title, 80) ?? text(titleFromName, 80),
     sourceUrl: httpUrl(info.sourceUrl),
     author: text(info.author, 60),
+    ...(text(info.creditLabel, 40) ? { creditLabel: text(info.creditLabel, 40) } : {}),
     permissionConfirmed: info.permissionConfirmed === true,
     width,
     height,

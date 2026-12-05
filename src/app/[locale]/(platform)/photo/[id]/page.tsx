@@ -6,7 +6,7 @@ import JsonLd from "@/components/platform/JsonLd";
 import PhotoCard from "@/components/platform/PhotoCard";
 import PhotoImage from "@/components/platform/PhotoImage";
 import SaveButton from "@/components/platform/SaveButton";
-import { getPhoto, getPhotos, photoAlt, relatedPhotos, sourceLabel, toLite } from "@/lib/platform/photos";
+import { getPhoto, getPhotos, photoAlt, photoCredit, relatedPhotos, sourceLabel, toLite } from "@/lib/platform/photos";
 import { breadcrumbJsonLd, platformMetadata } from "@/lib/platform/seo";
 import { spaceBySlug, styleBySlug } from "@/lib/platform/taxonomy";
 
@@ -34,6 +34,7 @@ export default async function PhotoPage({ params }: { params: Promise<{ id: stri
   const related = relatedPhotos(await getPhotos(), photo, 8).map(toLite);
   const largest = photo.variants[photo.variants.length - 1];
   const portrait = photo.height > photo.width;
+  const credit = photoCredit(photo);
 
   return (
     <div className="mx-auto max-w-6xl px-4 pt-4 md:pt-8">
@@ -81,14 +82,14 @@ export default async function PhotoPage({ params }: { params: Promise<{ id: stri
               priority
             />
           </div>
-          {(photo.author || photo.sourceUrl) && (
+          {(credit || photo.sourceUrl) && (
             <figcaption className="mt-3 rounded-xl bg-[var(--p-surface)] px-4 py-3 text-[13px] leading-relaxed text-[var(--p-body)]">
-              {photo.author && (
+              {credit && (photo.creditLabel ? <span className="font-semibold">{credit}</span> : (
                 <>
-                  <span className="font-semibold">사진</span> © {photo.author}
+                  <span className="font-semibold">사진</span> {credit}
                 </>
-              )}
-              {photo.author && photo.sourceUrl && " · "}
+              ))}
+              {credit && photo.sourceUrl && " · "}
               {photo.sourceUrl && (
                 <a
                   href={photo.sourceUrl}

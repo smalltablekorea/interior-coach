@@ -1,5 +1,5 @@
 import { Link } from "@/i18n/navigation";
-import { getPhotos, sourceLabel } from "@/lib/platform/photos";
+import { getPhotos, photoCredit, sourceLabel } from "@/lib/platform/photos";
 import { platformMetadata } from "@/lib/platform/seo";
 import { spaceBySlug, styleBySlug } from "@/lib/platform/taxonomy";
 
@@ -11,7 +11,7 @@ export const metadata = platformMetadata({
 
 export default async function CreditsPage() {
   const photos = await getPhotos();
-  const credited = photos.filter((p) => p.author || p.sourceUrl).length;
+  const credited = photos.filter((p) => p.author || p.creditLabel || p.sourceUrl).length;
   return (
     <div className="mx-auto max-w-4xl px-4 pt-6 md:pt-10">
       <h1 className="text-2xl font-extrabold md:text-3xl">사진 출처</h1>
@@ -39,7 +39,7 @@ export default async function CreditsPage() {
                   {p.title ?? `${styleBySlug(p.style)?.name} ${spaceBySlug(p.space)?.name}`}
                 </Link>
                 <span className="block text-[13px] text-[var(--p-body)]">
-                  {p.author ? `© ${p.author}` : "작가 정보 없음"}
+                  {photoCredit(p) ?? "작가 정보 없음"}
                   {p.sourceUrl && (
                     <>
                       {" · "}
