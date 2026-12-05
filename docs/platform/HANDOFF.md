@@ -9,7 +9,7 @@ PR: https://github.com/smalltablekorea/interior-coach/pull/7 — 체크 통과, 
 - 플랫폼 화면 전부: 홈 `/ideas`, 갤러리, 사진 상세, 스타일 8·공간 6·지역 44 랜딩, 무드보드, 스타일 테스트, 간편 견적, 상담 신청, 개인정보처리방침, 사진 출처
 - 리드 저장·관리자 목록·CSV·중복 번호 표시·허니팟·속도 제한·UTM 기록
 - 신규 리드 알림 구조(이메일/Slack/웹훅) — 환경변수를 넣으면 켜짐
-- SEO: 메타태그, sitemap(239개 주소), OG 이미지, GA4·메타 픽셀 자리
+- SEO: 메타태그, sitemap(플랫폼 주소 237개), OG 이미지, GA4·메타 픽셀 자리
 - 기존 SaaS 기능은 그대로. 루트(`/`)도 그대로 SaaS 랜딩
 
 ## 검증한 것과 못 한 것
@@ -31,7 +31,7 @@ PR: https://github.com/smalltablekorea/interior-coach/pull/7 — 체크 통과, 
 
 - 목록: `data/photos.json` (172장) · 검수 기록: `data/photo-picks.json` · 화면: `/credits`
 - 라이선스: 전부 **CC0 1.0**(상업 사용 가능, 표시 의무 없음 — 그래도 모든 사진에 작가·출처·라이선스 표시)
-- 출처: Openverse 경유 rawpixel 134장, StockSnap 38장. Unsplash/Pexels는 자동 접근을 막고 있고 API 키가 없어 쓰지 못함
+- 출처: Openverse 경유 rawpixel 135장, StockSnap 37장. Unsplash/Pexels는 자동 접근을 막고 있고 API 키가 없어 쓰지 못함
 - 이미지 파일은 저장소·서버에 없음. 원본 호스트의 비율 유지 리사이즈본을 그대로 불러옴(크롭·보정 없음)
 - 분류는 한 장씩 눈으로 보고 정함. 한국 현장·로고·사람 중심 사진은 제외
 - 빈 칸: 미드센추리 욕실·현관 0장. 스타일별 13~28장으로 고르지 않음
