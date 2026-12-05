@@ -2,7 +2,9 @@
 
 import { useState, useEffect } from "react";
 import { ExternalLink } from "lucide-react";
+import { usePathname } from "next/navigation";
 import { isInAppBrowser, getInAppBrowserName, openInExternalBrowser } from "@/lib/in-app-browser";
+import { isPlatformPath } from "@/lib/platform/routes";
 
 /** 인앱 브라우저에서 결제 시 외부 브라우저 안내 배너 */
 export default function InAppBrowserBanner() {
@@ -16,7 +18,9 @@ export default function InAppBrowserBanner() {
     }
   }, []);
 
-  if (!show) return null;
+  // 소비자용 플랫폼 화면에는 결제가 없으므로 결제 안내 배너를 띄우지 않는다.
+  const pathname = usePathname();
+  if (!show || isPlatformPath(pathname ?? "")) return null;
 
   return (
     <div className="fixed bottom-0 left-0 right-0 z-50 p-4 bg-amber-500/95 text-black safe-area-inset-bottom">

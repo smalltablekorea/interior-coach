@@ -1,0 +1,122 @@
+/* 플랫폼(소비자용) 화면 전용 토큰 — SaaS 대시보드의 다크 테마와 분리된 라이트 테마.
+   스몰테이블 브랜드: Primary #2563EB, Secondary #10B981, Pretendard(한) + Outfit(영). */
+.platform {
+  --p-bg: #ffffff;
+  --p-surface: #f6f7f9;
+  --p-ink: #111827;
+  --p-body: #374151;
+  --p-muted: #5b6472;
+  --p-line: #e5e7eb;
+  --p-primary: #2563eb;
+  --p-primary-strong: #1d4ed8;
+  --p-primary-soft: #eff4ff;
+  --p-accent: #10b981;
+  --p-accent-strong: #047857;
+  --p-danger: #dc2626;
+  background: var(--p-bg);
+  color: var(--p-ink);
+  min-height: 100vh;
+  font-family: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  word-break: keep-all;
+}
+
+/* 오버스크롤 때 대시보드의 어두운 바탕이 비치지 않게 */
+html:has(.platform),
+html:has(.platform) body {
+  background: #ffffff;
+  color-scheme: light;
+}
+
+.platform .font-en {
+  font-family: var(--font-outfit), "Pretendard Variable", sans-serif;
+  letter-spacing: -0.01em;
+}
+
+.platform :focus-visible {
+  outline: 2px solid var(--p-primary);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.platform .p-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 48px;
+  padding: 0 20px;
+  border-radius: 12px;
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1;
+  transition: background-color 0.15s, border-color 0.15s, transform 0.1s;
+  cursor: pointer;
+}
+.platform .p-btn:active { transform: scale(0.98); }
+.platform .p-btn-primary { background: var(--p-primary); color: #fff; }
+.platform .p-btn-primary:hover { background: var(--p-primary-strong); }
+.platform .p-btn-primary:disabled { background: #93b4f5; cursor: not-allowed; }
+.platform .p-btn-ghost { background: #fff; color: var(--p-ink); border: 1px solid var(--p-line); }
+.platform .p-btn-ghost:hover { border-color: #9ca3af; }
+.platform .p-btn-dark { background: var(--p-ink); color: #fff; }
+
+.platform .p-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--p-line);
+  background: #fff;
+  color: var(--p-body);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.platform .p-chip:hover { border-color: #9ca3af; }
+.platform .p-chip[aria-current="true"],
+.platform .p-chip[aria-pressed="true"] {
+  background: var(--p-ink);
+  border-color: var(--p-ink);
+  color: #fff;
+}
+
+.platform .p-input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 1px solid #d1d5db;
+  background: #fff;
+  color: var(--p-ink);
+  font-size: 16px; /* iOS 확대 방지 */
+}
+.platform .p-input::placeholder { color: #9ca3af; }
+.platform .p-input:focus { outline: 2px solid var(--p-primary); outline-offset: 0; border-color: var(--p-primary); }
+.platform .p-input[aria-invalid="true"] { border-color: var(--p-danger); }
+.platform textarea.p-input { padding: 12px 14px; min-height: 96px; }
+
+/* 메이슨리 — 원본 비율을 그대로 유지한다(자르지 않음) */
+.platform .p-masonry { column-gap: 12px; columns: 2; }
+@media (min-width: 768px) { .platform .p-masonry { columns: 3; column-gap: 16px; } }
+@media (min-width: 1100px) { .platform .p-masonry { columns: 4; } }
+.platform .p-masonry > * { break-inside: avoid; margin-bottom: 12px; }
+@media (min-width: 768px) { .platform .p-masonry > * { margin-bottom: 16px; } }
+
+.platform .p-scroll-x { overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.platform .p-scroll-x::-webkit-scrollbar { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .platform * { transition: none !important; animation: none !important; }
+}
+
+/* 전역 스타일이 입력 요소 크기를 키우는 것을 체크박스에서는 되돌린다 */
+.platform input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  min-width: 20px;
+  min-height: 0;
+  flex: none;
+}
