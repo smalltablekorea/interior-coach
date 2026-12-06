@@ -1872,3 +1872,78 @@ export const aiUsage = pgTable("ai_usage", {
   cacheReadTokens: integer("cache_read_tokens").notNull().default(0),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
+
+// ─── 플랫폼(영감·스타일 탐색): 소비자 상담 리드 ───
+// 소비자가 무드보드·스타일 테스트·간편 견적·사진 상세에서 남기는 상담 신청.
+// 개인정보 수집·이용 동의 시각을 반드시 함께 저장한다.
+
+export const consultLeads = pgTable(
+  "consult_leads",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    name: text("name").notNull(),
+    phone: text("phone").notNull(), // 숫자만 (01012345678)
+    regionSido: text("region_sido").notNull(),
+    regionGu: text("region_gu"),
+    propertyType: text("property_type"), // residential | commercial
+    areaPyeong: integer("area_pyeong"),
+    scope: jsonb("scope").$type<string[]>().notNull().default([]),
+    budget: text("budget"),
+    timing: text("timing"),
+    message: text("message"),
+    // 퍼널 컨텍스트
+    entryPoint: text("entry_point").notNull().default("direct"),
+    sourcePhotoId: text("source_photo_id"),
+    styleResult: text("style_result"),
+    moodboard: jsonb("moodboard").$type<string[]>().notNull().default([]),
+    estimateMin: integer("estimate_min"), // 만원
+    estimateMax: integer("estimate_max"), // 만원
+    // 유입경로
+    utmSource: text("utm_source"),
+    utmMedium: text("utm_medium"),
+    utmCampaign: text("utm_campaign"),
+    utmTerm: text("utm_term"),
+    utmContent: text("utm_content"),
+    referrer: text("referrer"),
+    landingPath: text("landing_path"),
+    // 동의
+    privacyAgreedAt: timestamp("privacy_agreed_at").notNull(),
+    marketingAgreed: boolean("marketing_agreed").notNull().default(false),
+    marketingAgreedAt: timestamp("marketing_agreed_at"),
+    // 운영
+    status: text("status").notNull().default("new"), // new | contacted | consulting | contracted | closed
+    memo: text("memo"),
+    notifiedAt: timestamp("notified_at"),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    updatedAt: timestamp("updated_at").notNull().defaultNow(),
+  },
+  (t) => [
+    index("idx_consult_leads_created").on(t.createdAt),
+    index("idx_consult_leads_phone").on(t.phone),
+  ],
+);
+
+// ─── 플랫폼: 대표가 직접 올린 갤러리 사진 ───
+// 이미지 파일은 Vercel Blob 에, 목록·태그·출처는 이 테이블에 둔다.
+
+export type PlatformPhotoVariant = { w: number; url: string };
+
+export const platformPhotos = pgTable(
+  "platform_photos",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    style: text("style").notNull(),
+    space: text("space").notNull(),
+    title: text("title"),
+    sourceUrl: text("source_url"), // 예: Behance 프로젝트 주소
+    author: text("author"), // 작가·저작권자 이름
+    permissionConfirmed: boolean("permission_confirmed").notNull().default(false),
+    width: integer("width").notNull(),
+    height: integer("height").notNull(),
+    variants: jsonb("variants").$type<PlatformPhotoVariant[]>().notNull(),
+    status: text("status").notNull().default("published"), // published | hidden
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    updatedAt: timestamp("updated_at").notNull().defaultNow(),
+  },
+  (t) => [index("idx_platform_photos_status_created").on(t.status, t.createdAt)],
+);

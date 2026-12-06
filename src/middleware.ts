@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import createIntlMiddleware from "next-intl/middleware";
 import { routing, SUPPORTED_LOCALES, DEFAULT_LOCALE, type Locale } from "@/i18n/routing";
+import { PLATFORM_HOME, PLATFORM_PREFIXES } from "@/lib/platform/routes";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // next-intl 미들웨어 — 한국어는 prefix 없이 (as-needed).
@@ -53,6 +54,8 @@ const PUBLIC_PAGES: { prefix?: string; exact?: string }[] = [
   { prefix: "/specbook" },
   { prefix: "/payment/fail" },
   { prefix: "/landing-preview" },
+  // 소비자용 플랫폼(영감·스타일 탐색 → 상담 신청). /lead-admin 은 자체 비밀번호로 보호.
+  ...PLATFORM_PREFIXES.map((prefix) => ({ prefix })),
 ];
 
 // 공개 API — 인증 우회. cron / 공개 토큰 / 외부 트래킹 / OAuth 콜백 등.
@@ -127,6 +130,11 @@ export function middleware(request: NextRequest) {
       );
     }
     return NextResponse.next();
+  }
+
+  // 3-b) PLATFORM_HOME_AT_ROOT=1 이면 루트(/)를 플랫폼 홈으로 보낸다. 기본은 꺼짐(SaaS 랜딩 유지).
+  if (canonical === "/" && process.env.PLATFORM_HOME_AT_ROOT === "1") {
+    return NextResponse.redirect(new URL(withLocale(PLATFORM_HOME, locale), request.url));
   }
 
   // 4) 페이지 요청 — next-intl 이 먼저 locale 결정/리다이렉트 처리.

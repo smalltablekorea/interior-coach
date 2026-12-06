@@ -1,8 +1,14 @@
-import { neon } from "@neondatabase/serverless";
+import { neon, neonConfig } from "@neondatabase/serverless";
 import { drizzle, NeonHttpDatabase } from "drizzle-orm/neon-http";
 import * as schema from "./schema";
 
 let _db: NeonHttpDatabase<typeof schema> | null = null;
+
+// 로컬 개발·검증 전용: `node scripts/dev-db.mjs` 가 띄우는 임시 Postgres(PGlite)로 쿼리를 보낸다.
+// 운영 빌드에서는 무시된다.
+if (process.env.NODE_ENV !== "production" && process.env.NEON_LOCAL_PROXY_URL) {
+  neonConfig.fetchEndpoint = process.env.NEON_LOCAL_PROXY_URL;
+}
 
 function getDb() {
   if (!_db) {

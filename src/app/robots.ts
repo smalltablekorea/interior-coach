@@ -16,6 +16,8 @@ export default function robots(): MetadataRoute.Robots {
           "/workspace/",
           "/portal/",
           "/(dashboard)/",
+          "/lead-admin",
+          "/moodboard",
         ],
       },
     ],

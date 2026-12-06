@@ -40,3 +40,9 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 .env*.local
+
+# 플랫폼 갤러리: 등록 전 원본과 로컬 개발용 업로드는 저장소에 올리지 않는다
+/photos/inbox/*
+!/photos/inbox/.gitkeep
+/photos/done/
+/public/platform-photos/uploads/
